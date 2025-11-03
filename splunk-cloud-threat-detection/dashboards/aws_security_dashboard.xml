@@ -1,0 +1,46 @@
+<dashboard>
+  <label>AWS Security Monitoring</label>
+  <description>Dashboard showing failed logins, data transfer volume, and GuardDuty findings.</description>
+  <row>
+    <panel>
+      <title>Top Failed Console Logins (by user)</title>
+      <search>
+        <query>index=aws_cloudtrail eventName=ConsoleLogin (errorMessage="Failed authentication" OR errorCode=AccessDenied) | stats count by userIdentity.userName | sort -count</query>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </search>
+      <table>
+        <option name="count">10</option>
+      </table>
+    </panel>
+    <panel>
+      <title>High Outbound Traffic (VPC Flow Logs)</title>
+      <search>
+        <query>index=vpc_logs action=ACCEPT | stats sum(bytes) as total_bytes by srcAddr | sort -total_bytes | head 10</query>
+        <earliest>-24h@h</earliest>
+        <latest>now</latest>
+      </search>
+      <table/>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>GuardDuty Findings by Severity</title>
+      <search>
+        <query>index=guardduty | stats count by severity | sort -count</query>
+        <earliest>-7d@d</earliest>
+        <latest>now</latest>
+      </search>
+      <chart type="pie"/>
+    </panel>
+    <panel>
+      <title>MITRE ATT&CK Mapping (Detected Techniques)</title>
+      <search>
+        <query>index=aws_cloudtrail OR index=vpc_logs OR index=guardduty | eval mitre=case(match(eventName,"ConsoleLogin"),"T1078", match(eventName,"GetObject"),"T1567.002", match(eventName,"PutUserPolicy"),"T1068", true(),"unknown") | stats count by mitre | where mitre!="unknown"</query>
+        <earliest>-7d@d</earliest>
+        <latest>now</latest>
+      </search>
+      <table/>
+    </panel>
+  </row>
+</dashboard>

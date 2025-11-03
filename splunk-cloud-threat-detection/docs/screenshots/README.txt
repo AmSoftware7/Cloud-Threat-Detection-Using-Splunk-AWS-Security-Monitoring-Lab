@@ -1,0 +1,1 @@
+Place real screenshots from your Splunk dashboard here after running attacks. Example files: dashboard.png, alerts.png
